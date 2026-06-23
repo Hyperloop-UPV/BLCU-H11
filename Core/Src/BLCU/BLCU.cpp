@@ -1,12 +1,10 @@
 #include "BLCU/BLCU.hpp"
 
 void BLCU::start(){
-    initialize_protections();
     Comms::start();
     BTFTP::start();
 
     BLCU_State_Machine.start();
-
 
     Scheduler::register_task(1'000, [](){
         BLCU_State_Machine.check_transitions();
@@ -27,10 +25,6 @@ void BLCU::update(){
     current_operational_state_blcu = Operational_State_Machine.get_current_state();
 }
 
-void BLCU::initialize_protections(){
-    // Protections are now defined statically via BLCU_Protections namespace and passed into ST_LIB::Board.
-    // The FaultPolicy handles state machine linking automatically on fault.
-}
 
 void BLCU::finish_write_read_order(bool error_okey){
 	BTFTP::off();
