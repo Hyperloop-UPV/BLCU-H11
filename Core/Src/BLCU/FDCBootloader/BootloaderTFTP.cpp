@@ -26,7 +26,7 @@ void BTFTP::start(){
 	err_t error = tftp_init(context);
 
 	if (error != ERR_OK) {
-		ErrorHandler("Unable to start TFTP server, error code: %lu.", error);
+		PANIC("Unable to start TFTP server, error code: %lu.", error);
 		
 		return;
 	}
@@ -52,13 +52,11 @@ void* BTFTP::open(const char* fname, const char* mode, u8_t write){
 	uint8_t version = 0x0;
 
 	if (not FDCB::get_version(version)){
-		ErrorHandler("Bootloader not respondig, unable to start read/write operation!");
-		BLCU::finish_write_read_order(false);
-		return nullptr;
-	}
-
-	if (version != FDCB_CURRENT_VERSION) {
-		ErrorHandler("Mismatch in bootloader version, current version in host: 0x%X in target: 0x%X.", FDCB_CURRENT_VERSION, version);
+		                PANIC("Bootloader not respondig, unable to start read/write operation!");
+            }
+            if(version!=FDCB_CURRENT_VERSION){
+                BLCU::finish_write_read_order(false);
+                PANIC("Mismatch in bootloader version, current version in host: 0x%X in target: 0x%X.", FDCB_CURRENT_VERSION, version);
 		BLCU::finish_write_read_order(false);
 		return nullptr;
 	}

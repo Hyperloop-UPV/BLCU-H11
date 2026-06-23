@@ -1,8 +1,5 @@
 #pragma once
 #include "ST-LIB.hpp"
-#include "ST-LIB_HIGH/Protections/ProtectionManager.hpp"
-#include "ST-LIB_HIGH/Protections/Boundary.hpp"
-#include "ST-LIB_HIGH/Protections/Protection.hpp"
 #include "BLCU/Data/Data.hpp"
 #include "BLCU/Actuators/Actuators.hpp"
 #include "BLCU/Comms/Comms.hpp"
@@ -97,6 +94,7 @@ static inline constinit auto Operational_State_Machine = []() consteval
 
     sm.add_exit_action([]()
     {
+	    BTFTP::off();
         Actuators::set_led_can(false);
     }, nested_flashing_state);
     return sm;
@@ -104,7 +102,9 @@ static inline constinit auto Operational_State_Machine = []() consteval
 
 static inline constinit auto BLCU_State_Machine = []() consteval
 {
+    auto nested = StateMachineHelper::add_nesting(operational_state, Operational_State_Machine);
     auto sm = make_state_machine(States_BLCU::Connecting,
+        StateMachineHelper::add_nested_machines(nested),
         connecting_state,
         operational_state,
         fault_state
@@ -126,17 +126,28 @@ static inline constinit auto BLCU_State_Machine = []() consteval
 
     sm.add_enter_action([]()
     {
-        ProtectionManager::propagate_fault();
         Actuators::set_led_operational(false);
         Actuators::set_led_can(false);
         Actuators::set_led_fault(true);
         OrderPackets::Write_Program_flag = false;
     }, fault_state);
 
-    sm.add_state_machine(Operational_State_Machine, operational_state);
-
     return sm;
 }();
 
 
 };
+
+namespace BLCU_Protections {
+
+    inline void on_fault() {
+        BLCU::BLCU_State_Machine.force_change_state(static_cast<size_t>(States_BLCU::Fault));
+    }
+
+    inline constexpr auto programming_error_prot = Protections::protection<
+        "BLCU Programming error", BLCU::programming_error>(
+        Protections::Rules::equals<bool>(true)
+    );
+}
+
+using BLCUFaultPolicy = ST_LIB::FaultPolicy<BLCU::BLCU_State_Machine, BLCU_Protections::on_fault>;

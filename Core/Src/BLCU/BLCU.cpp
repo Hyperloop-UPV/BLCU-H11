@@ -5,9 +5,6 @@ void BLCU::start(){
     Comms::start();
     BTFTP::start();
 
-    Scheduler::register_task(10'000, [](){
-        ProtectionManager::check_protections();
-    });
     BLCU_State_Machine.start();
 
 
@@ -31,28 +28,18 @@ void BLCU::update(){
 }
 
 void BLCU::initialize_protections(){
-    ProtectionManager::link_state_machine(BLCU_State_Machine,
-                                        static_cast<uint8_t>(States_BLCU::Fault));
-    
-    ProtectionManager::add_standard_protections();
-
-    auto& programing_error = ProtectionManager::_add_protection(
-    &programming_error, Boundary<bool, EQUALS>{true});
-
-    programing_error.set_name((char*)"BLCU Programming error");
-    
-    ProtectionManager::initialize();
+    // Protections are now defined statically via BLCU_Protections namespace and passed into ST_LIB::Board.
+    // The FaultPolicy handles state machine linking automatically on fault.
 }
 
 void BLCU::finish_write_read_order(bool error_okey){
 	BTFTP::off();
 		if(error_okey==false){
 			programming_error = true;
-            //send nack
 			return;
 		}else{
             flag_bootloader_finish = true;
-			// Comms::send_ack();
+            return;
 		}
 
 }

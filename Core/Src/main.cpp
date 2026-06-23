@@ -37,9 +37,10 @@ constexpr auto eth =
 int main(void) {
 
   Hard_fault_check();
-  using myBoard = ST_LIB::Board<eth,Pinout::Led_operational, Pinout::Led_fault, Pinout::Led_can, Pinout::Boot1, Pinout::Reset1, Pinout::Boot2, Pinout::Reset2,
+  using myBoard = ST_LIB::Board<BLCUFaultPolicy, eth,Pinout::Led_operational, Pinout::Led_fault, Pinout::Led_can, Pinout::Boot1, Pinout::Reset1, Pinout::Boot2, Pinout::Reset2,
                                Pinout::Boot3, Pinout::Reset3, Pinout::Boot4, Pinout::Reset4,
-                               Pinout::Boot5, Pinout::Reset5, Pinout::Boot6, Pinout::Reset6>;
+                               Pinout::Boot5, Pinout::Reset5, Pinout::Boot6, Pinout::Reset6,
+                               BLCU_Protections::programming_error_prot>;
   myBoard::init();
   Actuators::init(myBoard::instance_of<Pinout::Boot1>(),
                   myBoard::instance_of<Pinout::Reset1>(),
@@ -60,7 +61,6 @@ int main(void) {
 
   auto eth_instance = &myBoard::instance_of<eth>();
   BLCU::start();
-  Scheduler::start();
 
 
   while (1) {
@@ -71,7 +71,7 @@ int main(void) {
 }
 
 extern "C" void Error_Handler(void) {
-    ErrorHandler("HAL error handler triggered");
+    PANIC("HAL error handler triggered");
     while (1) {
     }
 }

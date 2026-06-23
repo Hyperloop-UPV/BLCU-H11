@@ -101,7 +101,7 @@ public:
         last_boot_target = target;
         boot_pins[static_cast<size_t>(target)]->turn_on();
         reset_pins[static_cast<size_t>(target)].turn_on();
-        Scheduler::set_timeout(500*1000,[]() //500ms
+        Scheduler::set_timeout(700*1000,[]() //700ms
         {
             boot_pins[static_cast<size_t>(last_boot_target)]->turn_off();
             reset_pins[static_cast<size_t>(last_boot_target)].turn_off();
