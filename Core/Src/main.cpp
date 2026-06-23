@@ -7,26 +7,26 @@ using ST_LIB::EthernetDomain;
 
 #if defined(USE_PHY_LAN8742)
 constexpr auto eth =
-    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "85:81:e8:67:61:69",
+    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "86:81:e8:67:61:69",
                              "192.168.0.27", "255.255.0.0");
 #elif defined(USE_PHY_LAN8700)
 #if MASK_TO_24 == 1
 constexpr auto eth =
-    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "85:81:e8:67:61:69",
+    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "86:81:e8:67:61:69",
                              "192.168.0.27", "255.255.255.0");
 #else
 constexpr auto eth =
-    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "85:81:e8:67:61:69",
+    EthernetDomain::Ethernet(EthernetDomain::PINSET_H10, "86:81:e8:67:61:69",
                              "192.168.0.27", "255.255.0.0");
 #endif
 #elif defined(USE_PHY_KSZ8041)
 #if MASK_TO_24 == 1
 constexpr auto eth =
-    EthernetDomain::Ethernet(EthernetDomain::PINSET_H11, "85:81:e8:67:61:69",
+    EthernetDomain::Ethernet(EthernetDomain::PINSET_H11, "86:81:e8:67:61:69",
                              "192.168.0.27", "255.255.255.0");
 #else
 constexpr auto eth =
-    EthernetDomain::Ethernet(EthernetDomain::PINSET_H11, "85:81:e8:67:61:69",
+    EthernetDomain::Ethernet(EthernetDomain::PINSET_H11, "86:81:e8:67:61:69",
                              "192.168.0.27", "255.255.0.0");
 #endif
 #else
