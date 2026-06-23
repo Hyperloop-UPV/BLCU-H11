@@ -141,6 +141,7 @@ if(CMAKE_CROSSCOMPILING)
     ${SOURCE_CPP}
     ${SOURCE_H}
     ${SOURCE_HPP}
+    ${STLIB_DIR}/STM32CubeH7/Middlewares/Third_Party/LwIP/src/apps/tftp/tftp_server.c
 
     $<$<BOOL:${CMAKE_CROSSCOMPILING}>:${STLIB_DIR}/startup_stm32h723zgtx.s>
   )
